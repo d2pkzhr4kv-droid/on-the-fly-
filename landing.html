@@ -6,6 +6,135 @@
   <title>Start | On the Fly</title>
   <link rel="stylesheet" href="styles.css">
   <script src="data.js" defer></script>
+  <style>
+    /* Page-only styles for landing.html. Colours come from styles.css variables;
+       --button falls back to --accent until it is added there. */
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+    .lp-section { padding-block: clamp(2.5rem, 7vw, 5rem); }
+    .lp-section + .lp-section { border-top: 1px solid var(--border); }
+    .lp-section h2 {
+      margin-block: 0 0.5rem;
+      font-size: clamp(1.5rem, 4vw, 2.25rem);
+      line-height: 1.2;
+    }
+    .lp-eyebrow {
+      margin: 0 0 0.5rem;
+      color: var(--accent);
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    /* Hero */
+    .lp-hero { padding-top: 0; }
+    .lp-pitch { font-size: clamp(1.1rem, 2.5vw, 1.35rem); }
+    .lp-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem 1.25rem;
+      margin-top: 1.5rem;
+    }
+    .lp-button-primary { background: var(--button, var(--accent)); }
+    .lp-button-primary:hover { background: var(--button-hover, var(--accent-hover)); }
+    .lp-button-secondary {
+      background: transparent;
+      color: var(--accent);
+      box-shadow: inset 0 0 0 2px var(--accent);
+    }
+    .lp-button-secondary:hover { background: var(--accent); color: white; }
+    .lp-link {
+      color: var(--accent);
+      font-weight: 700;
+      text-underline-offset: 0.25em;
+    }
+
+    /* Journey */
+    .lp-journey {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+      gap: 1rem;
+      margin: 2rem 0 0;
+      padding: 0;
+      list-style: none;
+      counter-reset: scene;
+    }
+    .lp-scene {
+      position: relative;
+      padding: 1.25rem;
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      background: var(--surface);
+      counter-increment: scene;
+    }
+    .lp-scene::before {
+      content: counter(scene);
+      position: absolute;
+      top: 0.75rem;
+      right: 1rem;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .lp-scene-icon {
+      display: grid;
+      place-items: center;
+      width: 3.5rem;
+      height: 3.5rem;
+      margin-bottom: 0.75rem;
+      border-radius: 50%;
+      background: var(--background);
+      font-size: 1.75rem;
+    }
+    .lp-scene h3 { margin: 0 0 0.25rem; font-size: 1.05rem; }
+    .lp-scene p { margin: 0; }
+
+    /* Scroll animation: only applied when JavaScript turns it on */
+    .lp-animate .lp-scene {
+      opacity: 0;
+      transform: translateY(1.5rem);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .lp-animate .lp-scene.is-visible { opacity: 1; transform: none; }
+
+    /* Insight card */
+    .lp-card {
+      max-width: 36rem;
+      margin-top: 1.5rem;
+      padding: clamp(1.25rem, 4vw, 2rem);
+      border: 1px solid var(--border);
+      border-left: 6px solid var(--accent);
+      border-radius: 0.75rem;
+      background: var(--surface);
+    }
+    .lp-card h3 { margin: 0; font-size: 1.35rem; }
+    .lp-sku { margin: 0 0 1rem; font-size: 0.9rem; opacity: 0.75; }
+    .lp-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    .lp-stat-value {
+      display: block;
+      color: var(--button, var(--accent));
+      font-size: 2rem;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+    .lp-card dl { margin: 0; }
+    .lp-card dt { font-weight: 700; }
+    .lp-card dd { margin: 0 0 0.75rem; }
+    .lp-summary { margin-top: 1rem; }
+
+    .lp-closing { text-align: center; }
+    .lp-closing p { margin-inline: auto; }
+    .lp-closing .lp-actions { justify-content: center; }
+
+    .button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+  </style>
 </head>
 <body>
   <header class="site-header">
@@ -18,9 +147,158 @@
     </nav>
   </header>
   <main>
-    <h1>Start</h1>
-    <p>The starting screen for On the Fly.</p>
-    <p>Owner: Annie</p>
+    <!-- 2. Hero -->
+    <section class="lp-section lp-hero" aria-labelledby="hero-title">
+      <p class="lp-eyebrow">On the Fly</p>
+      <h1 id="hero-title">Turn returns into better size guides</h1>
+      <p class="lp-pitch">See which products come back most, learn why from your customers’ own words, and fix the fit before the next order.</p>
+      <div class="lp-actions">
+        <a class="button lp-button-primary" href="account-and-data.html">Get started</a>
+        <a class="button lp-button-secondary" href="#how-it-works">How it works</a>
+        <a class="lp-link" href="returns.html">See an example</a>
+      </div>
+    </section>
+
+    <!-- 3. How it works: journey -->
+    <section class="lp-section" id="how-it-works" aria-labelledby="journey-title">
+      <p class="lp-eyebrow">How it works</p>
+      <h2 id="journey-title">Follow one return from box to better fit</h2>
+      <p>Here is what happens to one product from our sample data.</p>
+      <ol class="lp-journey">
+        <li class="lp-scene">
+          <span class="lp-scene-icon" aria-hidden="true">📦</span>
+          <h3>It comes back</h3>
+          <p>A customer returns the <span data-field="product">product</span>.</p>
+        </li>
+        <li class="lp-scene">
+          <span class="lp-scene-icon" aria-hidden="true">💬</span>
+          <h3>They tell you why</h3>
+          <p>They say: “<span data-field="topReason">it didn’t fit</span>.”</p>
+        </li>
+        <li class="lp-scene">
+          <span class="lp-scene-icon" aria-hidden="true">📊</span>
+          <h3>We spot the pattern</h3>
+          <p data-field="patternSentence">On the Fly counts how many come back for the same reason, and what it costs you.</p>
+        </li>
+        <li class="lp-scene">
+          <span class="lp-scene-icon" aria-hidden="true">📏</span>
+          <h3>You fix the guide</h3>
+          <p>Fix: <span data-field="suggestedFix">update the size guide.</span></p>
+        </li>
+        <li class="lp-scene">
+          <span class="lp-scene-icon" aria-hidden="true">✅</span>
+          <h3>The next shopper keeps it</h3>
+          <p data-field="fitTipSentence">Shoppers see the updated size guide.</p>
+        </li>
+      </ol>
+    </section>
+
+    <!-- 4. Example insight card -->
+    <section class="lp-section" aria-labelledby="insight-title">
+      <p class="lp-eyebrow">What you’ll see</p>
+      <h2 id="insight-title">Your costliest return, explained</h2>
+      <article class="lp-card" id="insight-card">
+        <h3 data-field="product">Sample product</h3>
+        <p class="lp-sku">SKU <span data-field="sku">—</span></p>
+        <div class="lp-stats">
+          <p><span class="lp-stat-value" data-field="rate">—</span> returned</p>
+          <p><span class="lp-stat-value" data-field="cost">—</span> in return costs</p>
+        </div>
+        <dl>
+          <dt>Top reason</dt>
+          <dd data-field="topReason">—</dd>
+          <dt>Suggested fix</dt>
+          <dd data-field="suggestedFix">—</dd>
+          <dt data-fit-row>Fit tip for shoppers</dt>
+          <dd data-fit-row data-field="fitTip">—</dd>
+        </dl>
+      </article>
+      <p class="lp-summary" id="insight-summary">Sample data is loading.</p>
+      <div class="lp-actions">
+        <a class="button lp-button-secondary" href="returns.html">See all returns</a>
+        <a class="lp-link" href="catalog.html">Browse the catalog</a>
+      </div>
+    </section>
+
+    <!-- 5. Who it's for + closing call to action -->
+    <section class="lp-section lp-closing" aria-labelledby="closing-title">
+      <h2 id="closing-title">Made for small brands</h2>
+      <p>Built for small online clothing and shoe brands that want fewer returns, without hiring an analyst.</p>
+      <div class="lp-actions">
+        <a class="button lp-button-primary" href="account-and-data.html">Get started</a>
+      </div>
+    </section>
   </main>
+
+  <script>
+    // Turn on scroll animation only when the browser supports it and motion is welcome.
+    const lpReduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if ('IntersectionObserver' in window && !lpReduceMotion) {
+      document.documentElement.classList.add('lp-animate');
+    }
+
+    // DOMContentLoaded fires after deferred scripts, so data.js has run by then.
+    document.addEventListener('DOMContentLoaded', () => {
+      revealScenes();
+
+      const products = typeof sampleReturns !== 'undefined' && Array.isArray(sampleReturns)
+        ? sampleReturns
+        : [];
+      const summary = document.getElementById('insight-summary');
+
+      if (products.length === 0) {
+        summary.textContent = 'Sample data isn’t available right now. Connect your orders to see your own costliest return.';
+        document.getElementById('insight-card').hidden = true;
+        return;
+      }
+
+      const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+      const top = products.reduce((a, b) => (b.returnCostUsd > a.returnCostUsd ? b : a));
+      const rate = Math.round((top.unitsReturned / top.unitsSold) * 100) + '%';
+      const totalCost = products.reduce((sum, p) => sum + p.returnCostUsd, 0);
+
+      const values = {
+        product: top.product,
+        sku: top.sku,
+        topReason: top.topReason,
+        suggestedFix: top.suggestedFix,
+        fitTip: top.fitTip,
+        rate: rate,
+        cost: money.format(top.returnCostUsd),
+        patternSentence: `${top.unitsReturned} of ${top.unitsSold} came back (${rate}), costing ${money.format(top.returnCostUsd)}.`,
+        fitTipSentence: top.fitTip
+          ? `Fit tip shown before buying: “${top.fitTip}”`
+          : 'Shoppers see the updated size guide.'
+      };
+
+      document.querySelectorAll('[data-field]').forEach((el) => {
+        const value = values[el.dataset.field];
+        if (value) el.textContent = value;
+      });
+
+      if (!top.fitTip) {
+        document.querySelectorAll('[data-fit-row]').forEach((el) => { el.hidden = true; });
+      }
+
+      const count = products.length;
+      summary.textContent = `Across ${count} sample product${count === 1 ? '' : 's'}: ${money.format(totalCost)} in return costs.`;
+    });
+
+    function revealScenes() {
+      if (!document.documentElement.classList.contains('lp-animate')) return;
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.2 });
+      document.querySelectorAll('.lp-scene').forEach((scene, i) => {
+        scene.style.transitionDelay = `${i * 120}ms`;
+        observer.observe(scene);
+      });
+    }
+  </script>
 </body>
 </html>

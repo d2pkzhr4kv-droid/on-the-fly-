@@ -6,6 +6,52 @@
   <title>Account and Data | On the Fly</title>
   <link rel="stylesheet" href="styles.css">
   <script src="data.js" defer></script>
+  <style>
+    /* Page-only styles for Account and Data. Shared styles live in styles.css. */
+    .ad-section {
+      margin-top: 2.5rem;
+      padding: 1.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+    }
+    .ad-section h2 { margin: 0 0 0.25rem; font-size: 1.35rem; line-height: 1.3; }
+    .ad-section > p { margin-top: 0; color: #4a5c55; }
+    .ad-step { display: block; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+
+    .ad-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 1rem; margin: 1rem 0 0; }
+    .ad-facts div { padding: 0.75rem 1rem; background: var(--background); border-radius: 0.5rem; }
+    .ad-facts dt { font-size: 0.85rem; color: #4a5c55; }
+    .ad-facts dd { margin: 0; font-weight: 700; font-size: 1.1rem; }
+
+    .ad-uploads { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; margin-top: 1rem; }
+    .ad-upload { padding: 1.25rem; border: 2px dashed var(--border); border-radius: 0.75rem; background: var(--background); }
+    .ad-upload.is-ready { border-style: solid; border-color: var(--accent); }
+    .ad-upload h3 { margin: 0; font-size: 1.05rem; }
+    .ad-upload p { margin: 0.25rem 0 0.75rem; font-size: 0.9rem; color: #4a5c55; }
+    .ad-file-name { margin-top: 0.75rem; font-size: 0.9rem; font-weight: 600; word-break: break-all; }
+    .ad-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+    .ad-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.25rem; align-items: center; }
+    button.button { border: 0; font: inherit; font-weight: 700; cursor: pointer; }
+    button.button:disabled { background: #9fb3a9; cursor: not-allowed; }
+    .button-secondary { background: var(--surface); color: var(--accent); border: 1px solid var(--accent) !important; }
+    .button-secondary:hover { background: var(--background); }
+    button:focus-visible, label.button:focus-within { outline: 2px solid var(--accent); outline-offset: 4px; }
+    label.button { cursor: pointer; }
+
+    .ad-table-wrap { overflow-x: auto; margin-top: 1rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+    th, td { padding: 0.6rem 0.75rem; text-align: left; border-bottom: 1px solid var(--border); }
+    th { font-size: 0.85rem; color: #4a5c55; font-weight: 600; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .ad-status { display: inline-block; padding: 0.1rem 0.6rem; border-radius: 1rem; font-size: 0.8rem; font-weight: 700; }
+    .ad-status.ok { background: #e3efe7; color: var(--accent); }
+    .ad-status.check { background: #fbefd5; color: #7a4d00; }
+
+    .ad-skips { margin: 1rem 0 0; padding-left: 1.25rem; }
+    [hidden] { display: none !important; }
+  </style>
 </head>
 <body>
   <header class="site-header">
@@ -18,9 +64,294 @@
     </nav>
   </header>
   <main>
+    <!-- 2. Title and intro -->
     <h1>Account and Data</h1>
-    <p>Upload exports of orders and returns for analysis.</p>
-    <p>Owner: Ella</p>
+    <p>Upload your orders and returns exports to see which products cost you the most in returns. It takes under 5 minutes, with no setup or cleanup.</p>
+
+    <!-- 3. Your store -->
+    <section class="ad-section" aria-labelledby="store-heading">
+      <h2 id="store-heading">Your store</h2>
+      <dl class="ad-facts">
+        <div><dt>Brand</dt><dd id="store-brand">—</dd></div>
+        <div><dt>Store platform</dt><dd id="store-platform">—</dd></div>
+        <div><dt>Returns app</dt><dd id="store-returns-app">—</dd></div>
+        <div><dt>Last upload</dt><dd id="store-last-upload">—</dd></div>
+      </dl>
+    </section>
+
+    <!-- 4. Upload your files -->
+    <section class="ad-section" id="upload" aria-labelledby="upload-heading">
+      <span class="ad-step">Step 1</span>
+      <h2 id="upload-heading">Upload your files</h2>
+      <p>Export both files as CSV from the tools you already use. We match the columns for you.</p>
+      <div class="ad-uploads">
+        <div class="ad-upload" id="orders-box">
+          <h3>Orders export (CSV)</h3>
+          <p>From Shopify, WooCommerce, BigCommerce or any store platform.</p>
+          <label class="button button-secondary">
+            Choose orders file
+            <input type="file" accept=".csv,text/csv" id="orders-input" class="ad-visually-hidden">
+          </label>
+          <div class="ad-file-name" id="orders-name" aria-live="polite">No file chosen</div>
+        </div>
+        <div class="ad-upload" id="returns-box">
+          <h3>Returns export (CSV)</h3>
+          <p>From Loop, AfterShip, ReturnGO or your returns spreadsheet.</p>
+          <label class="button button-secondary">
+            Choose returns file
+            <input type="file" accept=".csv,text/csv" id="returns-input" class="ad-visually-hidden">
+          </label>
+          <div class="ad-file-name" id="returns-name" aria-live="polite">No file chosen</div>
+        </div>
+      </div>
+      <div class="ad-actions">
+        <button type="button" class="button" id="use-sample">Use sample data</button>
+      </div>
+    </section>
+
+    <!-- 5. Match your columns -->
+    <section class="ad-section" id="mapping" aria-labelledby="mapping-heading" hidden>
+      <span class="ad-step">Step 2</span>
+      <h2 id="mapping-heading">Match your columns</h2>
+      <p>We matched the columns in your files automatically. Check anything marked "Check this".</p>
+      <div class="ad-table-wrap">
+        <table>
+          <thead><tr><th scope="col">Column in your file</th><th scope="col">Matched to</th><th scope="col">Status</th></tr></thead>
+          <tbody id="mapping-rows"></tbody>
+        </table>
+      </div>
+      <div class="ad-actions">
+        <button type="button" class="button" id="confirm-columns">Confirm columns</button>
+      </div>
+    </section>
+
+    <!-- 6. Data check -->
+    <section class="ad-section" id="data-check" aria-labelledby="check-heading" hidden>
+      <span class="ad-step">Step 3</span>
+      <h2 id="check-heading">Data check</h2>
+      <p id="check-dates">Your files are ready.</p>
+      <dl class="ad-facts">
+        <div><dt>Rows read</dt><dd id="check-rows-read">—</dd></div>
+        <div><dt>Rows skipped</dt><dd id="check-rows-skipped">—</dd></div>
+        <div><dt>Products found</dt><dd id="check-products">—</dd></div>
+        <div><dt>Units sold</dt><dd id="check-sold">—</dd></div>
+        <div><dt>Units returned</dt><dd id="check-returned">—</dd></div>
+        <div><dt>Total cost of returns</dt><dd id="check-cost">—</dd></div>
+      </dl>
+      <ul class="ad-skips" id="check-skip-reasons"></ul>
+    </section>
+
+    <!-- 7. Preview -->
+    <section class="ad-section" id="preview" aria-labelledby="preview-heading" hidden>
+      <h2 id="preview-heading">Preview</h2>
+      <p>The first products from your files.</p>
+      <div class="ad-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">SKU</th>
+              <th scope="col">Product</th>
+              <th scope="col" class="num">Units sold</th>
+              <th scope="col" class="num">Units returned</th>
+              <th scope="col" class="num">Cost of returns</th>
+            </tr>
+          </thead>
+          <tbody id="preview-rows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 8. Next step -->
+    <section class="ad-section" id="next-step" aria-labelledby="next-heading" hidden>
+      <h2 id="next-heading">You're all set</h2>
+      <p>See which products cost you the most in returns, and why.</p>
+      <div class="ad-actions">
+        <a class="button" href="returns.html">See my results</a>
+        <button type="button" class="button button-secondary" id="start-over">Start over</button>
+      </div>
+    </section>
   </main>
+
+  <script>
+    (function () {
+      // Sample data this page needs that isn't in data.js yet.
+      // If data.js later defines account, uploadSummary or columnMapping, those are used instead.
+      var fallbackAccount = {
+        brandName: "Juniper & Pine",
+        platform: "Shopify",
+        returnsApp: "Loop",
+        lastUploadDate: "2026-11-28"
+      };
+      var fallbackUploadSummary = {
+        ordersFile: "juniper-pine-orders-oct-nov.csv",
+        returnsFile: "loop-returns-oct-nov.csv",
+        rowsRead: 1284,
+        rowsSkipped: 17,
+        skipReasons: [
+          { reason: "Missing SKU", count: 9 },
+          { reason: "Blank refund amount", count: 5 },
+          { reason: "Duplicate return ID", count: 3 }
+        ],
+        dateFrom: "2026-10-01",
+        dateTo: "2026-11-27"
+      };
+      var fallbackColumnMapping = [
+        { fileColumn: "Name", matchedTo: "Order ID", status: "Matched" },
+        { fileColumn: "Lineitem sku", matchedTo: "SKU", status: "Matched" },
+        { fileColumn: "Lineitem name", matchedTo: "Product", status: "Matched" },
+        { fileColumn: "Variant size", matchedTo: "Size", status: "Matched" },
+        { fileColumn: "Lineitem price", matchedTo: "Price", status: "Matched" },
+        { fileColumn: "Refund amount", matchedTo: "Refund", status: "Matched" },
+        { fileColumn: "Return reason", matchedTo: "Return reason", status: "Matched" },
+        { fileColumn: "Customer note", matchedTo: "Return comment", status: "Check this" },
+        { fileColumn: "Return created at", matchedTo: "Return date", status: "Matched" }
+      ];
+
+      var PREVIEW_COUNT = 5;
+
+      function pick(globalValue, fallback) {
+        return globalValue !== undefined && globalValue !== null ? globalValue : fallback;
+      }
+
+      function byId(id) { return document.getElementById(id); }
+
+      function formatNumber(n) { return Number(n).toLocaleString("en-US"); }
+
+      function formatMoney(n) {
+        return Number(n).toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+      }
+
+      function formatDate(iso) {
+        var parts = String(iso).split("-");
+        var d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        if (isNaN(d)) return iso;
+        return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+      }
+
+      function cell(text, className) {
+        var td = document.createElement("td");
+        td.textContent = text;
+        if (className) td.className = className;
+        return td;
+      }
+
+      document.addEventListener("DOMContentLoaded", function () {
+        var products = typeof sampleReturns !== "undefined" && Array.isArray(sampleReturns) ? sampleReturns : [];
+        // Top-level const/let in data.js aren't on window, so look them up by name.
+        var store = pick(typeof account !== "undefined" ? account : undefined, fallbackAccount);
+        var summary = pick(typeof uploadSummary !== "undefined" ? uploadSummary : undefined, fallbackUploadSummary);
+        var mapping = pick(typeof columnMapping !== "undefined" ? columnMapping : undefined, fallbackColumnMapping);
+
+        var state = { orders: null, returns: null };
+
+        // 3. Your store
+        byId("store-brand").textContent = store.brandName;
+        byId("store-platform").textContent = store.platform;
+        byId("store-returns-app").textContent = store.returnsApp;
+        byId("store-last-upload").textContent = formatDate(store.lastUploadDate);
+
+        // 5. Match your columns
+        var mappingBody = byId("mapping-rows");
+        mapping.forEach(function (row) {
+          var tr = document.createElement("tr");
+          tr.appendChild(cell(row.fileColumn));
+          tr.appendChild(cell(row.matchedTo));
+          var statusTd = document.createElement("td");
+          var badge = document.createElement("span");
+          badge.className = "ad-status " + (row.status === "Matched" ? "ok" : "check");
+          badge.textContent = row.status;
+          statusTd.appendChild(badge);
+          tr.appendChild(statusTd);
+          mappingBody.appendChild(tr);
+        });
+
+        // 6. Data check
+        var totals = products.reduce(function (t, p) {
+          t.sold += Number(p.unitsSold) || 0;
+          t.returned += Number(p.unitsReturned) || 0;
+          t.cost += Number(p.returnCostUsd) || 0;
+          return t;
+        }, { sold: 0, returned: 0, cost: 0 });
+        byId("check-dates").textContent = "Orders and returns from " + formatDate(summary.dateFrom) + " to " + formatDate(summary.dateTo) + ".";
+        byId("check-rows-read").textContent = formatNumber(summary.rowsRead);
+        byId("check-rows-skipped").textContent = formatNumber(summary.rowsSkipped);
+        byId("check-products").textContent = formatNumber(products.length);
+        byId("check-sold").textContent = formatNumber(totals.sold);
+        byId("check-returned").textContent = formatNumber(totals.returned);
+        byId("check-cost").textContent = formatMoney(totals.cost);
+        var skipList = byId("check-skip-reasons");
+        (summary.skipReasons || []).forEach(function (s) {
+          var li = document.createElement("li");
+          li.textContent = s.reason + ": " + formatNumber(s.count) + (s.count === 1 ? " row skipped" : " rows skipped");
+          skipList.appendChild(li);
+        });
+
+        // 7. Preview
+        var previewBody = byId("preview-rows");
+        products.slice(0, PREVIEW_COUNT).forEach(function (p) {
+          var tr = document.createElement("tr");
+          tr.appendChild(cell(p.sku));
+          tr.appendChild(cell(p.product));
+          tr.appendChild(cell(formatNumber(p.unitsSold), "num"));
+          tr.appendChild(cell(formatNumber(p.unitsReturned), "num"));
+          tr.appendChild(cell(formatMoney(p.returnCostUsd), "num"));
+          previewBody.appendChild(tr);
+        });
+
+        // 4. Upload your files
+        function render() {
+          byId("orders-name").textContent = state.orders || "No file chosen";
+          byId("returns-name").textContent = state.returns || "No file chosen";
+          byId("orders-box").classList.toggle("is-ready", !!state.orders);
+          byId("returns-box").classList.toggle("is-ready", !!state.returns);
+          byId("mapping").hidden = !(state.orders && state.returns);
+        }
+
+        function showResults(show) {
+          ["data-check", "preview", "next-step"].forEach(function (id) { byId(id).hidden = !show; });
+        }
+
+        function scrollTo(id) {
+          byId(id).scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+
+        function onFileChosen(input, key) {
+          input.addEventListener("change", function () {
+            state[key] = input.files && input.files[0] ? input.files[0].name : null;
+            showResults(false);
+            render();
+            if (state.orders && state.returns) scrollTo("mapping");
+          });
+        }
+        onFileChosen(byId("orders-input"), "orders");
+        onFileChosen(byId("returns-input"), "returns");
+
+        byId("use-sample").addEventListener("click", function () {
+          state.orders = summary.ordersFile;
+          state.returns = summary.returnsFile;
+          showResults(false);
+          render();
+          scrollTo("mapping");
+        });
+
+        byId("confirm-columns").addEventListener("click", function () {
+          showResults(true);
+          scrollTo("data-check");
+        });
+
+        byId("start-over").addEventListener("click", function () {
+          state.orders = null;
+          state.returns = null;
+          byId("orders-input").value = "";
+          byId("returns-input").value = "";
+          showResults(false);
+          render();
+          scrollTo("upload");
+        });
+
+        render();
+      });
+    })();
+  </script>
 </body>
 </html>

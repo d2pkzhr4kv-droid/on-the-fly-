@@ -6,6 +6,57 @@
   <title>Returns | On the Fly</title>
   <link rel="stylesheet" href="styles.css">
   <script src="data.js" defer></script>
+  <style>
+    /* Page-only styles for returns.html. Colours come from styles.css variables. */
+    .lede { font-size: 1.15rem; }
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+      gap: 1rem;
+      margin-block: 2rem;
+    }
+    .stat, .card, .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+    }
+    .stat-value { display: block; font-size: 1.9rem; font-weight: 700; line-height: 1.2; }
+    .stat-label { color: var(--text); opacity: 0.8; }
+    h2 { margin-block: 3rem 0.5rem; line-height: 1.2; }
+    h3 { margin: 0 0 0.25rem; line-height: 1.3; }
+
+    .picker { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin-block: 1rem; }
+    .picker select { font: inherit; padding: 0.45rem 0.6rem; border-radius: 0.5rem; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+
+    .bars { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: 0.75rem; }
+    .bar-row { display: grid; grid-template-columns: minmax(8rem, 14rem) 1fr auto; gap: 0.75rem; align-items: center; }
+    .bar-track { height: 0.9rem; background: var(--background); border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--accent); }
+    .bar-value { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+    .cards { display: grid; gap: 1rem; margin-top: 1rem; }
+    .card[aria-current="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+    .meta { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin: 0.25rem 0 1rem; font-variant-numeric: tabular-nums; }
+    .tag { display: inline-block; padding: 0.1rem 0.6rem; border-radius: 999px; border: 1px solid var(--accent); color: var(--accent); font-size: 0.9rem; font-weight: 600; }
+    .card dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.4rem 1rem; margin: 0; }
+    .card dt { font-weight: 700; }
+    .card dd { margin: 0; }
+    .tip { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; }
+    .tip q { font-style: italic; }
+    button.button { border: 0; font: inherit; font-weight: 700; cursor: pointer; padding: 0.4rem 0.9rem; }
+    button.button:focus-visible, .picker select:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .pending { border-style: dashed; }
+    .muted { opacity: 0.8; }
+    [hidden] { display: none !important; }
+
+    @media (max-width: 40rem) {
+      .bar-row { grid-template-columns: 1fr auto; }
+      .bar-row .bar-track { grid-column: 1 / -1; grid-row: 2; }
+      .card dl { grid-template-columns: 1fr; }
+      .card dd { margin-bottom: 0.5rem; }
+    }
+  </style>
 </head>
 <body>
   <header class="site-header">
@@ -19,8 +70,174 @@
   </header>
   <main>
     <h1>Returns</h1>
-    <p>Review return reasons and suggested fixes for individual products.</p>
-    <p>Owner: Devon</p>
+    <p class="lede">Why your products come back, and what to change so the next one doesn’t.</p>
+
+    <p id="fallback" hidden>Return data couldn’t be loaded. Upload your orders and returns on <a href="account-and-data.html">Account and Data</a>, then come back here.</p>
+
+    <div id="results" hidden>
+      <section class="summary" aria-label="Return totals">
+        <div class="stat"><span class="stat-value" id="total-cost"></span><span class="stat-label">Total cost of returns</span></div>
+        <div class="stat"><span class="stat-value" id="total-rate"></span><span class="stat-label">Overall return rate</span></div>
+        <div class="stat"><span class="stat-value" id="total-returned"></span><span class="stat-label">Items returned</span></div>
+      </section>
+
+      <section aria-labelledby="themes-heading">
+        <h2 id="themes-heading">Why items come back</h2>
+        <p>Return reasons grouped into themes, by number of returns.</p>
+        <div class="panel">
+          <ul class="bars" id="theme-bars"></ul>
+          <p class="muted" id="theme-note" hidden></p>
+        </div>
+      </section>
+
+      <section aria-labelledby="cost-heading">
+        <h2 id="cost-heading">Return rate by product</h2>
+        <p>Share of units sold that were returned, highest return cost first.</p>
+        <div class="panel"><ul class="bars" id="rate-bars"></ul></div>
+      </section>
+
+      <section aria-labelledby="size-heading">
+        <h2 id="size-heading">Return rate by size</h2>
+        <div class="picker">
+          <label for="size-product">Product</label>
+          <select id="size-product"></select>
+        </div>
+        <div class="panel" id="size-panel">
+          <ul class="bars" id="size-bars"></ul>
+          <p class="muted" id="size-note" hidden>Size-level data isn’t in the sample yet. Once each product has return counts by size, this chart will show which sizes come back most.</p>
+        </div>
+      </section>
+
+      <section aria-labelledby="fixes-heading">
+        <h2 id="fixes-heading">Fix cards</h2>
+        <p id="fixes-intro"></p>
+        <div class="cards" id="fix-cards"></div>
+      </section>
+    </div>
   </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const data = typeof sampleReturns !== 'undefined' && Array.isArray(sampleReturns) ? sampleReturns : [];
+      if (!data.length) { document.getElementById('fallback').hidden = false; return; }
+      document.getElementById('results').hidden = false;
+
+      const money = n => n.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+      const pct = n => (n * 100).toFixed(1).replace(/\.0$/, '') + '%';
+      const rate = p => p.unitsSold ? p.unitsReturned / p.unitsSold : 0;
+      const el = (tag, props = {}, children = []) => {
+        const node = Object.assign(document.createElement(tag), props);
+        node.append(...children);
+        return node;
+      };
+
+      // What kind of change a theme usually calls for (feature 4). A product's own `fixType` wins if data.js adds one.
+      const fixTypeFor = p => {
+        if (p.fixType) return p.fixType;
+        const r = (p.topReason || '').toLowerCase();
+        if (/small|large|narrow|wide|fit|long|short/.test(r)) return 'Size chart';
+        if (/colou?r|looks different|material|fabric/.test(r)) return 'Photos and description';
+        if (/quality|damaged/.test(r)) return 'Product or packaging';
+        return 'Review case by case';
+      };
+
+      const ranked = [...data].sort((a, b) => b.returnCostUsd - a.returnCostUsd);
+      const top = ranked.slice(0, 5);
+
+      // Totals
+      const sold = data.reduce((s, p) => s + p.unitsSold, 0);
+      const returned = data.reduce((s, p) => s + p.unitsReturned, 0);
+      document.getElementById('total-cost').textContent = money(data.reduce((s, p) => s + p.returnCostUsd, 0));
+      document.getElementById('total-rate').textContent = pct(sold ? returned / sold : 0);
+      document.getElementById('total-returned').textContent = returned.toLocaleString('en-US');
+
+      const barRow = (label, value, max, text) => el('li', { className: 'bar-row' }, [
+        el('span', { textContent: label }),
+        el('span', { className: 'bar-track', ariaHidden: 'true' }, [
+          el('span', { className: 'bar-fill', style: `display:block;width:${max ? (value / max) * 100 : 0}%` })
+        ]),
+        el('span', { className: 'bar-value', textContent: text })
+      ]);
+
+      // Themes: use per-product `themes` counts if present; otherwise count each product's returns under its top reason.
+      const themeTotals = {};
+      const hasThemeDetail = data.some(p => p.themes && typeof p.themes === 'object');
+      data.forEach(p => {
+        if (p.themes && typeof p.themes === 'object') {
+          Object.entries(p.themes).forEach(([t, n]) => { themeTotals[t] = (themeTotals[t] || 0) + n; });
+        } else if (p.topReason) {
+          themeTotals[p.topReason] = (themeTotals[p.topReason] || 0) + p.unitsReturned;
+        }
+      });
+      const themes = Object.entries(themeTotals).sort((a, b) => b[1] - a[1]);
+      const themeMax = themes.length ? themes[0][1] : 0;
+      document.getElementById('theme-bars').append(...themes.map(([t, n]) => barRow(t, n, themeMax, `${n} returns`)));
+      if (!hasThemeDetail) {
+        const note = document.getElementById('theme-note');
+        note.textContent = 'Based on each product’s top reason only. Counts will be exact once return reasons are sorted per item.';
+        note.hidden = false;
+      }
+
+      // Return rate by product
+      const rateMax = Math.max(...ranked.map(rate));
+      document.getElementById('rate-bars').append(...ranked.map(p =>
+        barRow(p.product, rate(p), rateMax, `${pct(rate(p))} · ${money(p.returnCostUsd)}`)));
+
+      // Return rate by size, for the chosen product. Expects optional `sizes: { "M": { sold, returned }, ... }`.
+      const select = document.getElementById('size-product');
+      select.append(...ranked.map(p => el('option', { value: p.sku, textContent: p.product })));
+      const drawSizes = () => {
+        const p = data.find(x => x.sku === select.value);
+        const list = document.getElementById('size-bars');
+        list.replaceChildren();
+        const sizes = p && p.sizes ? Object.entries(p.sizes) : [];
+        document.getElementById('size-note').hidden = sizes.length > 0;
+        document.getElementById('size-panel').classList.toggle('pending', !sizes.length);
+        const rates = sizes.map(([s, v]) => [s, v.sold ? v.returned / v.sold : 0, v]);
+        const max = Math.max(0, ...rates.map(r => r[1]));
+        list.append(...rates.map(([s, r, v]) => barRow(`Size ${s}`, r, max, `${pct(r)} (${v.returned} of ${v.sold})`)));
+      };
+
+      // Fix cards for the top 5 products by return cost
+      document.getElementById('fixes-intro').textContent =
+        `The ${top.length === 1 ? 'product' : top.length + ' products'} costing you the most in returns, with the likely cause and what to change.`;
+      document.getElementById('fix-cards').append(...top.map((p, i) => {
+        const rows = [
+          el('dt', { textContent: 'Likely cause' }), el('dd', { textContent: p.topReason || 'Not enough written reasons yet.' }),
+          el('dt', { textContent: 'Suggested fix' }), el('dd', { textContent: p.suggestedFix || '—' })
+        ];
+        if (p.fitTip) {
+          const copyBtn = el('button', { type: 'button', className: 'button', textContent: 'Copy fit tip' });
+          copyBtn.addEventListener('click', async () => {
+            try { await navigator.clipboard.writeText(p.fitTip); copyBtn.textContent = 'Copied'; }
+            catch { copyBtn.textContent = 'Select and copy the text'; }
+            setTimeout(() => { copyBtn.textContent = 'Copy fit tip'; }, 2000);
+          });
+          rows.push(el('dt', { textContent: 'Fit tip for shoppers' }),
+            el('dd', { className: 'tip' }, [el('q', { textContent: p.fitTip }), copyBtn]));
+        }
+        return el('article', { className: 'card', id: p.sku }, [
+          el('h3', { textContent: `${i + 1}. ${p.product}` }),
+          el('div', { className: 'meta' }, [
+            el('span', { textContent: `${money(p.returnCostUsd)} in returns` }),
+            el('span', { textContent: `${pct(rate(p))} return rate (${p.unitsReturned} of ${p.unitsSold})` }),
+            el('span', { className: 'tag', textContent: fixTypeFor(p) })
+          ]),
+          el('dl', {}, rows)
+        ]);
+      }));
+
+      // Catalog can link here as returns.html?sku=LIN-001 to focus one product.
+      const wanted = new URLSearchParams(location.search).get('sku');
+      const focus = wanted && data.find(p => p.sku === wanted);
+      select.value = focus ? focus.sku : ranked[0].sku;
+      select.addEventListener('change', drawSizes);
+      drawSizes();
+      if (focus) {
+        const card = document.getElementById(focus.sku);
+        if (card) { card.setAttribute('aria-current', 'true'); card.scrollIntoView({ block: 'center' }); }
+      }
+    });
+  </script>
 </body>
 </html>
